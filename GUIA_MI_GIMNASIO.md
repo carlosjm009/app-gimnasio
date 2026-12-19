@@ -188,8 +188,8 @@ La variante **debug** es para desarrollo y pruebas. Para distribuir una versión
 Se usó un emulador `gym35`: Pixel 7, Android 15 (API 35, imágenes Google APIs, x86_64). Requiere virtualización activada en la BIOS y la función de Windows "Plataforma del hipervisor de Windows" (`emulator -accel-check` debe indicar que la aceleración está disponible).
 
 ```powershell
-$env:JAVA_HOME    = "C:\Users\carlos\AppData\Local\Programs\Eclipse Adoptium\jdk-21.0.12.8-hotspot"
-$env:ANDROID_HOME = "C:\Users\carlos\AppData\Local\Android\Sdk"
+$env:JAVA_HOME    = "C:\ruta\a\tu\JDK"   # JDK 17 o posterior, p. ej. la carpeta de Eclipse Adoptium
+$env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
 $env:Path = "$env:JAVA_HOME\bin;$env:ANDROID_HOME\cmdline-tools\latest\bin;$env:ANDROID_HOME\platform-tools;$env:ANDROID_HOME\emulator;$env:Path"
 
 # Una sola vez: imagen del sistema y creación del emulador
