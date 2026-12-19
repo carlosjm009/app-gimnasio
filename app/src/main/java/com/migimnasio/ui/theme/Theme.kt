@@ -5,6 +5,8 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
+// Material 3 asigna colores por función (primary, surface, error...). Los "on..." son los del
+// contenido que va encima de cada uno.
 private val DarkColorScheme = darkColorScheme(
     background = Mat,
     surface = Mat2,

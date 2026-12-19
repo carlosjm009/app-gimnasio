@@ -9,10 +9,12 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.migimnasio.R
 
+// Compose: una FontFamily agrupa los archivos de res/font; `R.font.nombre` es su referencia.
 val BebasNeue = FontFamily(
     Font(R.font.bebas_neue_regular, FontWeight.Normal)
 )
 
+// Un archivo por grosor; Compose elige según el FontWeight pedido.
 val Inter = FontFamily(
     Font(R.font.inter_regular, FontWeight.Normal),
     Font(R.font.inter_medium, FontWeight.Medium),
@@ -21,6 +23,7 @@ val Inter = FontFamily(
     Font(R.font.inter_extrabold, FontWeight.ExtraBold)
 )
 
+// Un TextStyle agrupa estilo de texto reutilizable.
 val SectionTitle = TextStyle(
     fontFamily = BebasNeue,
     fontSize = 15.sp,
@@ -37,6 +40,7 @@ val StopwatchDigits = TextStyle(
     color = Chalk
 )
 
+// `copy` crea otro estilo cambiando solo lo indicado.
 val CountdownDigits = StopwatchDigits.copy(fontSize = 56.sp)
 
 /** Texto de números/contadores con cifras tabulares. */
@@ -46,6 +50,7 @@ val TabularNumbers = TextStyle(
     fontFeatureSettings = "tnum"
 )
 
+// Tipografía de Material 3: asigna un estilo a cada función (cuerpo, título, etiqueta).
 val AppTypography = Typography(
     bodyLarge = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Normal, fontSize = 15.sp),
     bodyMedium = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Medium, fontSize = 14.sp),

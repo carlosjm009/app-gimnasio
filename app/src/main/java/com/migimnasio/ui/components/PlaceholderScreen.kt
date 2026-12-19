@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import com.migimnasio.ui.theme.SectionTitle
 
 /** Contenido provisional de una pestaña hasta que se implemente su fase. */
+// Compose: un `Box` apila elementos; `contentAlignment` centra el texto.
 @Composable
 fun PlaceholderScreen(title: String, modifier: Modifier = Modifier) {
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

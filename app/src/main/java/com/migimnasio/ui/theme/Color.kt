@@ -3,6 +3,7 @@ package com.migimnasio.ui.theme
 import androidx.compose.ui.graphics.Color
 
 // Paleta exacta de ./index.html
+// Formato 0xAARRGGBB: transparencia (FF = opaco), rojo, verde y azul.
 val Mat = Color(0xFF16171A)
 val Mat2 = Color(0xFF1F2126)
 val Mat3 = Color(0xFF2A2D33)

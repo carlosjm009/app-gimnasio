@@ -13,10 +13,13 @@ import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.max
 
+/** Gestiona las fotos de las máquinas dentro del almacenamiento privado de la app. */
 class PhotoStorageManager(private val context: Context) {
     private val pendingCaptures = ConcurrentHashMap<String, File>()
     private val photoDirectory = File(context.filesDir, PHOTO_DIRECTORY)
 
+    // Crea un archivo temporal para la cámara. FileProvider da a la app de cámara un Uri
+    // con permiso para escribir en él sin exponer el resto de archivos.
     fun createCaptureUri(): Uri {
         val cameraDirectory = File(context.cacheDir, CAMERA_DIRECTORY)
         if (!cameraDirectory.exists() && !cameraDirectory.mkdirs()) {
@@ -32,6 +35,8 @@ class PhotoStorageManager(private val context: Context) {
         return uri
     }
 
+    // Reduce la imagen, corrige su orientación y la guarda como JPEG. Devuelve el nombre.
+    // `recycle()` libera la memoria de un Bitmap.
     @Throws(IOException::class)
     fun savePhoto(sourceUri: Uri): String {
         if (!photoDirectory.exists() && !photoDirectory.mkdirs()) {
@@ -56,19 +61,23 @@ class PhotoStorageManager(private val context: Context) {
             if (orientedBitmap !== bitmap) orientedBitmap.recycle()
             bitmap.recycle()
             return outputName
-        } catch (error: Exception) {
+        } catch (error: IOException) {
             outputFile.delete()
-            if (error is IOException) throw error
+            throw error
+        } catch (error: IllegalArgumentException) {
+            outputFile.delete()
             throw IOException("No se pudo procesar la imagen seleccionada.", error)
-        } finally {
-            pendingCaptures.remove(sourceUri.toString())?.delete()
         }
+        // La captura temporal NO se borra aquí: si falla un paso posterior (por ejemplo la base
+        // de datos) hay que poder reintentar. Quien llama la descarta con discardCapture.
     }
 
+    // Borra una foto temporal que al final no se va a usar.
     fun discardCapture(uri: Uri) {
         pendingCaptures.remove(uri.toString())?.delete()
     }
 
+    // Antes de borrar comprueba que el archivo está realmente en la carpeta de fotos.
     fun deletePhoto(fileName: String?) {
         if (fileName.isNullOrBlank()) return
         val file = File(photoDirectory, fileName)
@@ -80,17 +89,25 @@ class PhotoStorageManager(private val context: Context) {
         }
     }
 
+    // Devuelve el archivo de una foto, o null si no existe o el nombre no es válido.
     fun getPhotoFile(fileName: String?): File? {
         if (fileName.isNullOrBlank()) return null
         val file = File(photoDirectory, fileName)
         return file.takeIf { it.parentFile?.canonicalFile == photoDirectory.canonicalFile && it.isFile }
     }
 
+    // Para no agotar la memoria: primero lee solo las dimensiones (inJustDecodeBounds),
+    // luego carga una versión reducida (inSampleSize, potencia de 2) y ajusta al tamaño máximo.
     private fun decodeScaledBitmap(uri: Uri): Bitmap {
         val resolver = context.contentResolver
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-        resolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-            ?: throw IOException("No se pudo abrir la imagen seleccionada.")
+        // Con inJustDecodeBounds, decodeStream devuelve siempre null (solo rellena `bounds`),
+        // así que no se puede usar ese resultado para saber si el archivo se abrió.
+        val opened = resolver.openInputStream(uri)?.use {
+            BitmapFactory.decodeStream(it, null, bounds)
+            true
+        } ?: false
+        if (!opened) throw IOException("No se pudo abrir la imagen seleccionada.")
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
             throw IOException("El archivo seleccionado no es una imagen válida.")
         }
@@ -119,6 +136,8 @@ class PhotoStorageManager(private val context: Context) {
         return scaled
     }
 
+    // Muchas cámaras guardan la foto girada y lo anotan en los metadatos EXIF.
+    // Una `Matrix` aplica el giro o volteo necesario.
     private fun applyOrientation(bitmap: Bitmap, orientation: Int): Bitmap {
         val matrix = Matrix()
         when (orientation) {
@@ -143,6 +162,7 @@ class PhotoStorageManager(private val context: Context) {
         return Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
     }
 
+    // Límites: lado mayor de 1280 píxeles y calidad JPEG 80.
     private companion object {
         const val PHOTO_DIRECTORY = "machine_photos"
         const val CAMERA_DIRECTORY = "camera"

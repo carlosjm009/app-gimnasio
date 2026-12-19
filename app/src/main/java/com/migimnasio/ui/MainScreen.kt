@@ -26,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -45,6 +46,7 @@ import com.migimnasio.ui.clock.ClockScreen
 import com.migimnasio.ui.components.GymTopBar
 import com.migimnasio.ui.components.appBackground
 import com.migimnasio.ui.exercises.ExercisesScreen
+import com.migimnasio.ui.settings.SettingsDialog
 import com.migimnasio.ui.theme.Blue
 import com.migimnasio.ui.theme.Chalk
 import com.migimnasio.ui.theme.ChalkDim
@@ -53,23 +55,31 @@ import com.migimnasio.ui.theme.Line
 import com.migimnasio.ui.theme.Mat2
 import com.migimnasio.ui.theme.Mat3
 
+// Las tres pestañas. Cada valor del enum lleva su texto (recurso de strings.xml) y su icono.
 enum class MainTab(val labelRes: Int, val icon: ImageVector) {
     Reloj(R.string.tab_reloj, Icons.Outlined.Timer),
     Ejercicios(R.string.tab_ejercicios, Icons.Outlined.FitnessCenter),
     Calendario(R.string.tab_calendario, Icons.Outlined.CalendarMonth)
 }
 
+// Compose: `@Composable` marca una función que dibuja interfaz. Cuando cambia un estado que
+// lee, se vuelve a ejecutar (recomposición).
+// `remember` conserva un valor entre recomposiciones; `rememberSaveable` también al girar la
+// pantalla. `by` permite usar el estado como una variable normal.
 @Composable
 fun MainScreen() {
     var selectedIndex by rememberSaveable { mutableIntStateOf(0) }
+    var settingsVisible by rememberSaveable { mutableStateOf(false) }
     val tabs = MainTab.entries
     val selected = tabs[selectedIndex]
 
     Box(modifier = Modifier.fillMaxSize().appBackground()) {
+        // Scaffold: estructura típica con barra superior, barra inferior y contenido.
+        // `innerPadding` es el espacio que ocupan las barras. Crossfade funde una pestaña con otra.
         Scaffold(
             containerColor = Color.Transparent,
             topBar = {
-                GymTopBar(onSettingsClick = { /* Fase 7: hoja de ajustes y copias de seguridad */ })
+                GymTopBar(onSettingsClick = { settingsVisible = true })
             },
             bottomBar = {
                 GymBottomBar(
@@ -87,14 +97,20 @@ fun MainScreen() {
             ) { tab ->
                 when (tab) {
                     MainTab.Reloj -> ClockScreen()
-                    MainTab.Ejercicios -> ExercisesScreen()
+                    MainTab.Ejercicios -> ExercisesScreen(
+                        onNavigateToCalendar = { selectedIndex = MainTab.Calendario.ordinal }
+                    )
                     MainTab.Calendario -> CalendarScreen()
                 }
             }
         }
+        if (settingsVisible) {
+            SettingsDialog(onDismiss = { settingsVisible = false })
+        }
     }
 }
 
+// Barra inferior: una línea separadora y un TabItem por pestaña.
 @Composable
 private fun GymBottomBar(
     tabs: List<MainTab>,
@@ -118,6 +134,8 @@ private fun GymBottomBar(
     }
 }
 
+// Extensión de RowScope: permite usar `weight`, que reparte el ancho de la fila.
+// El `Modifier` encadena tamaño, fondo, clic y márgenes; el orden importa.
 @Composable
 private fun RowScope.TabItem(tab: MainTab, active: Boolean, onClick: () -> Unit) {
     Column(

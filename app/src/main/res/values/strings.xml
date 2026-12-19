@@ -13,4 +13,5 @@
     <string name="gestionar_lista">Gestionar lista de ejercicios</string>
     <string name="ajustes">⚙️</string>
     <string name="ajustes_desc">Ajustes y copias de seguridad</string>
+    <string name="cerrar">Cerrar</string>
 </resources>

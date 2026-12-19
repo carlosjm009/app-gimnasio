@@ -28,6 +28,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
+// Idioma usado para escribir las fechas.
 private val SpanishLocale: Locale = Locale.forLanguageTag("es-ES")
 
 /** Fecha corta en español con cada palabra capitalizada, p. ej. "Vie, 27 Nov". */
@@ -39,6 +40,7 @@ fun todayLabel(today: LocalDate = LocalDate.now()): String {
         .joinToString(" ") { word -> word.replaceFirstChar { it.uppercase(SpanishLocale) } }
 }
 
+// Compose: `Row` coloca en horizontal y `Column` en vertical. `dp` mide espacios y `sp` texto.
 @Composable
 fun GymTopBar(
     onSettingsClick: () -> Unit,

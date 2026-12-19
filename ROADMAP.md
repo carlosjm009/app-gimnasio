@@ -114,6 +114,7 @@ Antes de escribir código, lee completamente `./index.html` y replica su sistema
   - Último registro de un ejercicio concreto (`getLastLogForExercise(exerciseId, exerciseName)`).
   - Resumen mensual para el calendario: días con entreno en un `YearMonth` con la lista de colores (`colorKey`) únicos de cada día, total de días entrenados y total de series del mes.
   - Registros completos de una fecha específica (`dateKey`).
+  - Actualizar un registro existente (`updateWorkoutLog`): solo `sets`, `reps` y `weightKg`; el snapshot del ejercicio, `timestamp` y `dateKey` se conservan.
 - **Verificación:** Tests unitarios para `nextColor()`, cálculo de `dateKey`, consultas de última vez y resumen mensual del calendario.
 
 ### Fase 3: Pestaña "Reloj" (Cronómetro + Cuenta Atrás en Segundo Plano)
@@ -157,8 +158,9 @@ Antes de escribir código, lee completamente `./index.html` y replica su sistema
   - Campos en 3 columnas: `Series` (defecto 1), `Repeticiones` (defecto 10), `Peso kg` (opcional, decimales permitidos).
   - Botón verde **"Añadir registro"**.
 - **Sección "Entrenamiento reciente" (debajo del formulario):**
-  - Muestra los registros de **Hoy y últimos 7 días** agrupados por día (mismo diseño de tarjetas con punto de color, miniatura de máquina si existe, píldoras circulares de repeticiones, peso y botón `✕` para borrar).
+  - Muestra los registros de **Hoy y últimos 7 días** agrupados por día (mismo diseño de tarjetas con punto de color, miniatura de máquina si existe, píldoras circulares de repeticiones, peso, botón `✎` para editar y botón `✕` para borrar).
   - Pequeño enlace/botón al final: *"Ver historial completo en Calendario →"* que cambia directamente a la pestaña **Calendario**.
+- **Edición de un registro:** el botón `✎` de cada tarjeta abre un diálogo con `Series`, `Repeticiones` y `Peso kg` (mismas validaciones y coma o punto decimal). Guardar actualiza la tarjeta, el total del día y el "Última vez" sin cambiar ejercicio, grupo ni fecha. Es el mismo diálogo en la pestaña **Calendario**.
 - **Verificación:** Compila y permite registrar series, copiar valores de la última vez, ver ajustes/foto de máquina y eliminar registros.
 
 ### Fase 6: Pestaña "Calendario" (Historial Anual 100 % Offline)
@@ -171,9 +173,10 @@ Antes de escribir código, lee completamente `./index.html` y replica su sistema
   - Debajo del número de cada día con entrenamiento, mostrar hasta 4 puntitos de colores correspondientes a los grupos musculares trabajados ese día (y un `+` discreto si hubo más).
 - **Detalle del día seleccionado (debajo del calendario):**
   - Encabezado con la fecha seleccionada en español (ej. *Jueves, 26 de noviembre*) y total de series de ese día.
-  - Lista de tarjetas de ejercicios hechos ese día (reutilizando exactamente el mismo componente de tarjeta de historial: punto de color, miniatura tocable de la máquina si existe, grupo muscular, píldoras de repeticiones, peso y botón eliminar).
+  - Lista de tarjetas de ejercicios hechos ese día (reutilizando exactamente el mismo componente de tarjeta de historial: punto de color, miniatura tocable de la máquina si existe, grupo muscular, píldoras de repeticiones, peso, botón editar y botón eliminar).
   - Estado vacío limpio si ese día no hubo entrenamiento (*"Día de descanso — Sin registros"*).
-- **Verificación:** Navegar entre meses/años en modo avión, comprobar días con puntos de color y detalle exacto por fecha.
+- **Datos al día:** al volver a la pestaña se recarga el resumen del mes y el detalle del día, para reflejar registros añadidos, editados o borrados desde **Ejercicios**.
+- **Verificación:** Navegar entre meses/años en modo avión, comprobar días con puntos de color y detalle exacto por fecha, y editar un registro desde el detalle del día.
 
 ### Fase 7: Copia de Seguridad Offline (`.zip`), Pulido UX y APK Final
 - **Diálogo/Hoja de Ajustes (`⚙️` en TopBar):**
@@ -182,7 +185,7 @@ Antes de escribir código, lee completamente `./index.html` y replica su sistema
   - Mostrar brevemente el almacenamiento local ocupado (ej.: *Base de datos + X fotos · Y MB*).
 - **Pulido final:**
   - Icono adaptativo de la app (`ic_launcher`) con estética oscura y acento azul/verde.
-  - Revisar rotación de pantalla, validación de inputs vacíos/decimales con coma o punto (`,`), permisos denegados y rendimiento de listas.
+  - Revisar rotación de pantalla (el formulario de ejercicio, la foto en curso y los diálogos de edición deben sobrevivir al giro), validación de inputs vacíos/decimales con coma o punto (`,`), permisos denegados y rendimiento de listas.
   - Crear `README.md` breve explicando cómo compilar el APK (`./gradlew assembleDebug` y release) e instalarlo en un móvil Android.
 - **Verificación final:** `./gradlew test` y `./gradlew assembleDebug` pasan sin errores generando `app/build/outputs/apk/debug/app-debug.apk`.
 

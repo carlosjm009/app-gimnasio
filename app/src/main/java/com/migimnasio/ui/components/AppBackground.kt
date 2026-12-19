@@ -15,6 +15,8 @@ import kotlin.math.hypot
  * Fondo principal: color mat con sutiles gradientes radiales azul (arriba-izquierda)
  * y amarillo (arriba-derecha), igual que `.app` en index.html.
  */
+// Kotlin: extensión de Modifier, se usa como Modifier.appBackground().
+// Compose: `drawBehind` dibuja detrás del contenido.
 fun Modifier.appBackground(): Modifier = this
     .background(Mat)
     .drawBehind {

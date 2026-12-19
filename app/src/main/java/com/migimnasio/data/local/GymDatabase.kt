@@ -6,6 +6,13 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
 
+/**
+ * La base de datos de la app.
+ *
+ * Room: `@Database` lista las tablas y la versión. Si cambias una tabla hay que subir
+ * `version` y escribir una migración para no perder datos.
+ * Kotlin: la clase es `abstract` porque Room genera la implementación.
+ */
 @Database(
     entities = [MuscleGroupEntity::class, ExerciseEntity::class, WorkoutLogEntity::class],
     version = 1,
@@ -16,10 +23,16 @@ abstract class GymDatabase : RoomDatabase() {
     abstract fun exerciseDao(): ExerciseDao
     abstract fun workoutLogDao(): WorkoutLogDao
 
+    // Kotlin: `companion object` guarda lo que pertenece a la clase y no a cada objeto
+    // (parecido a `static` en Java).
     companion object {
+        // @Volatile: todos los hilos ven al momento el último valor de `instance`.
         @Volatile
         private var instance: GymDatabase? = null
 
+        // Patrón singleton: una sola base de datos para toda la app.
+        // `?:` (operador Elvis) usa la derecha solo si la izquierda es null.
+        // `synchronized` evita que dos hilos la creen a la vez.
         fun getInstance(context: Context): GymDatabase =
             instance ?: synchronized(this) {
                 instance ?: Room.databaseBuilder(
@@ -32,6 +45,9 @@ abstract class GymDatabase : RoomDatabase() {
                     .also { instance = it }
             }
 
+        // Datos iniciales: onCreate se ejecuta solo la primera vez que se crea la base de datos.
+        // `object : Callback()` crea un objeto anónimo. Los `?` del SQL se rellenan con arrayOf.
+        // `a to b` crea una pareja (Pair); `(id, details) ->` la descompone.
         private val seedDefaults = object : Callback() {
             override fun onCreate(db: SupportSQLiteDatabase) {
                 super.onCreate(db)
