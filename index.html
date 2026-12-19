@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Mi Gimnasio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --mat:#16171a;
+    --mat-2:#1f2126;
+    --mat-3:#2a2d33;
+    --line:#33363c;
+    --chalk:#f2efe7;
+    --chalk-dim:#93969d;
+    --blue:#3b7dfa;
+    --blue-dim:#274a94;
+    --green:#33c773;
+    --yellow:#f2b705;
+    --red:#ef4444;
+    --purple:#9b6bf2;
+    --teal:#17b8a6;
+    --radius:20px;
+    --radius-sm:13px;
+    --font-display:'Bebas Neue','Arial Narrow',sans-serif;
+    --font-body:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--mat);
+    color:var(--chalk);
+    font-family:var(--font-body);
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  button,input,select{font-family:inherit;color:inherit;}
+  .app{
+    max-width:480px;
+    margin:0 auto;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    position:relative;
+    background:
+      radial-gradient(circle at 15% 0%, rgba(59,125,250,0.10), transparent 45%),
+      radial-gradient(circle at 100% 10%, rgba(242,183,5,0.06), transparent 40%),
+      var(--mat);
+  }
+
+  /* ---- top bar ---- */
+  .topbar{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    padding:22px 20px 14px;
+  }
+  .eyebrow{
+    font-size:12px;
+    font-weight:800;
+    letter-spacing:0.14em;
+    color:var(--chalk);
+    text-transform:uppercase;
+  }
+  .eyebrow small{
+    display:block;
+    font-size:10px;
+    letter-spacing:0.12em;
+    color:var(--chalk-dim);
+    font-weight:600;
+    margin-top:2px;
+  }
+  .today{
+    font-size:12px;
+    color:var(--chalk-dim);
+    text-transform:capitalize;
+    font-weight:600;
+  }
+
+  /* ---- main views ---- */
+  main{
+    flex:1;
+    padding:4px 20px 110px;
+  }
+  .view{display:none;}
+  .view.active{display:block;animation:fade .18s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+
+  h2.section-title{
+    font-family:var(--font-display);
+    font-size:15px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:var(--chalk-dim);
+    margin:22px 0 10px;
+    font-weight:400;
+  }
+  h2.section-title:first-child{margin-top:6px;}
+  h2.section-title .section-sub{
+    text-transform:none;
+    letter-spacing:0;
+    color:var(--chalk-dim);
+    opacity:0.7;
+    font-family:var(--font-body);
+    font-size:11px;
+    font-weight:600;
+  }
+
+  /* ---- segmented control ---- */
+  .segment{
+    display:flex;
+    background:var(--mat-2);
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:4px;
+    gap:4px;
+  }
+  .segment button{
+    flex:1;
+    border:none;
+    background:transparent;
+    color:var(--chalk-dim);
+    padding:10px 8px;
+    border-radius:999px;
+    font-size:13px;
+    font-weight:700;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    cursor:pointer;
+    transition:background .15s ease,color .15s ease;
+  }
+  .segment button .dot{
+    width:8px;height:8px;border-radius:50%;background:currentColor;opacity:.5;
+  }
+  .segment button.active{
+    background:var(--mat-3);
+    color:var(--chalk);
+  }
+  .segment button.active .dot{opacity:1;}
+  .segment button[data-mode="cronometro"].active{color:var(--blue);}
+  .segment button[data-mode="cuenta"].active{color:var(--yellow);}
+
+  /* ---- clock card ---- */
+  .clock-panel{display:none;margin-top:26px;}
+  .clock-panel.active{display:block;}
+
+  .ring-wrap{
+    position:relative;
+    width:250px;height:250px;
+    margin:10px auto 22px;
+  }
+  .ring-wrap svg{width:100%;height:100%;transform:rotate(-90deg);}
+  .ring-track{fill:none;stroke:var(--mat-3);stroke-width:14;}
+  .ring-progress{
+    fill:none;stroke:var(--blue);stroke-width:14;stroke-linecap:round;
+    transition:stroke .3s ease, stroke-dashoffset .25s linear;
+  }
+  .ring-face{
+    position:absolute;inset:0;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+  }
+  .digits{
+    font-family:var(--font-display);
+    font-size:56px;
+    letter-spacing:0.02em;
+    font-variant-numeric:tabular-nums;
+    line-height:1;
+  }
+  .digits.stopwatch{font-size:52px;}
+  .digits-sub{font-size:11px;color:var(--chalk-dim);text-transform:uppercase;letter-spacing:0.12em;margin-top:6px;font-weight:700;}
+  .ring-wrap.flash .ring-progress{stroke:var(--red);}
+  .ring-wrap.pulse{animation:pulse .5s ease 3;}
+  @keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.035);}}
+
+  .presets{
+    display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:16px;
+  }
+  .chip{
+    border:1px solid var(--line);
+    background:var(--mat-2);
+    color:var(--chalk);
+    padding:8px 14px;
+    border-radius:999px;
+    font-size:13px;
+    font-weight:700;
+    cursor:pointer;
+  }
+  .chip:active{background:var(--mat-3);}
+
+  .custom-set{
+    display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:22px;
+  }
+  .stepper{
+    display:flex;align-items:center;background:var(--mat-2);border:1px solid var(--line);border-radius:var(--radius-sm);overflow:hidden;
+  }
+  .stepper button{
+    border:none;background:transparent;color:var(--chalk-dim);width:34px;height:38px;font-size:17px;font-weight:700;cursor:pointer;
+  }
+  .stepper button:active{background:var(--mat-3);color:var(--chalk);}
+  .stepper input{
+    width:42px;text-align:center;border:none;background:transparent;font-size:16px;font-weight:700;
+    font-variant-numeric:tabular-nums;-moz-appearance:textfield;
+  }
+  .stepper input::-webkit-outer-spin-button,
+  .stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0;}
+  .stepper-label{font-size:10px;color:var(--chalk-dim);text-transform:uppercase;letter-spacing:0.1em;display:block;text-align:center;margin-top:4px;}
+
+  .controls-row{
+    display:flex;align-items:center;justify-content:center;gap:16px;
+  }
+  .btn-primary{
+    width:78px;height:78px;border-radius:50%;
+    border:none;
+    background:linear-gradient(160deg,#4c8bfb,#2d63d6);
+    color:#fff;
+    font-size:26px;
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+    box-shadow:0 8px 20px rgba(59,125,250,0.35);
+  }
+  .btn-primary.running{background:linear-gradient(160deg,#f2b705,#c99400);box-shadow:0 8px 20px rgba(242,183,5,0.3);}
+  .btn-primary:active{transform:scale(0.96);}
+  .btn-secondary{
+    border:1px solid var(--line);
+    background:var(--mat-2);
+    color:var(--chalk-dim);
+    width:52px;height:52px;border-radius:50%;
+    font-size:17px;
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+  }
+  .btn-secondary:active{background:var(--mat-3);color:var(--chalk);}
+
+  /* ---- exercises: log card ---- */
+  .card{
+    background:var(--mat-2);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:16px;
+    margin-bottom:14px;
+  }
+  .field{margin-bottom:12px;}
+  .field label{
+    display:block;font-size:11px;color:var(--chalk-dim);text-transform:uppercase;letter-spacing:0.09em;font-weight:700;margin-bottom:6px;
+  }
+  .field select,.field input[type="number"],.field input[type="text"]{
+    width:100%;
+    background:var(--mat-3);
+    border:1px solid var(--line);
+    border-radius:var(--radius-sm);
+    padding:11px 12px;
+    font-size:15px;
+    font-weight:600;
+  }
+  .field select:focus,.field input:focus{outline:2px solid var(--blue);outline-offset:1px;}
+  .row-2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+
+  .link-btn{
+    background:none;border:none;color:var(--blue);font-size:13px;font-weight:700;cursor:pointer;padding:4px 0;
+  }
+  .btn-full{
+    width:100%;border:none;border-radius:var(--radius-sm);
+    background:linear-gradient(160deg,#3fd587,#26a862);
+    color:#08150c;font-weight:800;font-size:14px;padding:13px;cursor:pointer;
+    margin-top:2px;
+  }
+  .btn-full:active{transform:scale(0.99);}
+  .btn-full.secondary{background:var(--mat-3);color:var(--chalk);border:1px solid var(--line);}
+
+  .new-exercise{display:none;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);}
+  .new-exercise.active{display:block;}
+  .new-type-input{display:none;margin-top:8px;}
+  .new-type-input.active{display:block;}
+  .form-actions{display:flex;gap:8px;margin-top:4px;}
+  .form-actions .btn-full{margin-top:0;}
+
+  /* ---- history ---- */
+  .day-group{margin-bottom:18px;}
+  .day-head{
+    display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;padding:0 2px;
+  }
+  .day-head .d{font-size:13px;font-weight:800;text-transform:capitalize;}
+  .day-head .c{font-size:11px;color:var(--chalk-dim);font-weight:600;}
+
+  .log-item{
+    background:var(--mat-2);
+    border:1px solid var(--line);
+    border-radius:var(--radius-sm);
+    padding:12px 12px;
+    margin-bottom:8px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .log-main{flex:1;min-width:0;}
+  .log-title{font-size:14px;font-weight:700;display:flex;align-items:center;gap:7px;}
+  .type-dot{width:9px;height:9px;border-radius:50%;flex:none;}
+  .log-type{font-size:11px;color:var(--chalk-dim);font-weight:600;margin:2px 0 8px 16px;}
+  .set-row{display:flex;flex-wrap:wrap;gap:5px;margin-left:16px;}
+  .set-pill{
+    min-width:28px;height:28px;padding:0 6px;
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:12px;font-weight:800;color:#0b0c0e;
+  }
+  .log-weight{font-size:11px;color:var(--chalk-dim);margin:6px 0 0 16px;font-weight:600;}
+  .log-del{
+    border:none;background:transparent;color:var(--chalk-dim);font-size:18px;cursor:pointer;padding:6px;flex:none;line-height:1;
+  }
+  .log-del:active{color:var(--red);}
+
+  .empty-state{
+    text-align:center;padding:30px 14px;color:var(--chalk-dim);font-size:13px;line-height:1.5;
+  }
+
+  .catalog-list{max-height:180px;overflow-y:auto;margin-top:10px;}
+  .catalog-row{
+    display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px;
+  }
+  .catalog-row:last-child{border-bottom:none;}
+  .catalog-row .name{flex:1;font-weight:600;}
+  .catalog-row .rm{border:none;background:none;color:var(--chalk-dim);font-size:16px;cursor:pointer;}
+  .catalog-row .rm:active{color:var(--red);}
+
+  /* ---- bottom nav ---- */
+  .tabbar{
+    position:fixed;
+    bottom:0;left:0;right:0;
+    max-width:480px;margin:0 auto;
+    background:rgba(31,33,38,0.92);
+    backdrop-filter:blur(10px);
+    border-top:1px solid var(--line);
+    display:flex;
+    padding:8px 10px calc(10px + env(safe-area-inset-bottom));
+    gap:6px;
+  }
+  .tab{
+    flex:1;
+    border:none;background:none;color:var(--chalk-dim);
+    display:flex;flex-direction:column;align-items:center;gap:4px;
+    padding:6px 4px;border-radius:14px;cursor:pointer;
+    font-size:11px;font-weight:700;letter-spacing:0.02em;
+  }
+  .tab svg{width:22px;height:22px;}
+  .tab.active{color:var(--chalk);background:var(--mat-3);}
+  .tab.active svg{color:var(--blue);}
+
+  ::-webkit-scrollbar{width:6px;}
+  ::-webkit-scrollbar-thumb{background:var(--mat-3);border-radius:3px;}
+
+  @media (min-width:481px){
+    body{background:#0e0f11;}
+    .app{box-shadow:0 0 60px rgba(0,0,0,0.5);}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <span class="eyebrow">Mi gimnasio<small>reloj &amp; registro</small></span>
+    <span class="today" id="todayLabel"></span>
+  </header>
+
+  <main>
+
+    <!-- ===================== RELOJ ===================== -->
+    <section id="view-reloj" class="view active">
+      <div class="segment" id="clockSegment">
+        <button class="active" data-mode="cronometro" type="button"><span class="dot"></span>Cronómetro</button>
+        <button data-mode="cuenta" type="button"><span class="dot"></span>Cuenta atrás</button>
+      </div>
+
+      <!-- Cronómetro -->
+      <div class="clock-panel active" id="panel-cronometro">
+        <div class="ring-wrap" id="swRingWrap">
+          <svg viewBox="0 0 250 250">
+            <circle class="ring-track" cx="125" cy="125" r="110"></circle>
+            <circle class="ring-progress" id="swRing" cx="125" cy="125" r="110"
+                    stroke-dasharray="691.15" stroke-dashoffset="0"></circle>
+          </svg>
+          <div class="ring-face">
+            <div class="digits stopwatch" id="swDigits">00:00.0</div>
+            <div class="digits-sub" id="swSub">parado</div>
+          </div>
+        </div>
+        <div class="controls-row">
+          <button class="btn-secondary" id="swReset" type="button" aria-label="Reiniciar cronómetro">↺</button>
+          <button class="btn-primary" id="swToggle" type="button" aria-label="Iniciar cronómetro">▶</button>
+          <div style="width:52px"></div>
+        </div>
+      </div>
+
+      <!-- Cuenta atrás -->
+      <div class="clock-panel" id="panel-cuenta">
+        <div class="ring-wrap" id="cdRingWrap">
+          <svg viewBox="0 0 250 250">
+            <circle class="ring-track" cx="125" cy="125" r="110"></circle>
+            <circle class="ring-progress" id="cdRing" cx="125" cy="125" r="110"
+                    stroke-dasharray="691.15" stroke-dashoffset="0"></circle>
+          </svg>
+          <div class="ring-face">
+            <div class="digits" id="cdDigits">01:00</div>
+            <div class="digits-sub" id="cdSub">listo</div>
+          </div>
+        </div>
+
+        <div class="presets">
+          <button class="chip" data-secs="30" type="button">30s</button>
+          <button class="chip" data-secs="60" type="button">60s</button>
+          <button class="chip" data-secs="90" type="button">90s</button>
+          <button class="chip" data-secs="120" type="button">2:00</button>
+          <button class="chip" data-secs="180" type="button">3:00</button>
+        </div>
+
+        <div class="custom-set">
+          <div>
+            <div class="stepper">
+              <button type="button" data-step="min" data-dir="-1">–</button>
+              <input type="number" id="cdMin" value="1" min="0" max="59">
+              <button type="button" data-step="min" data-dir="1">+</button>
+            </div>
+            <span class="stepper-label">min</span>
+          </div>
+          <div>
+            <div class="stepper">
+              <button type="button" data-step="sec" data-dir="-1">–</button>
+              <input type="number" id="cdSec" value="0" min="0" max="59">
+              <button type="button" data-step="sec" data-dir="1">+</button>
+            </div>
+            <span class="stepper-label">seg</span>
+          </div>
+        </div>
+
+        <div class="controls-row">
+          <button class="btn-secondary" id="cdReset" type="button" aria-label="Reiniciar cuenta atrás">↺</button>
+          <button class="btn-primary" id="cdToggle" type="button" aria-label="Iniciar cuenta atrás">▶</button>
+          <div style="width:52px"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== EJERCICIOS ===================== -->
+    <section id="view-ejercicios" class="view">
+
+      <h2 class="section-title">Registrar serie</h2>
+      <div class="card">
+        <div class="field">
+          <label for="logExercise">Ejercicio</label>
+          <select id="logExercise"></select>
+        </div>
+        <div class="row-3">
+          <div class="field">
+            <label for="logSets">Series</label>
+            <input type="number" id="logSets" value="1" min="1" max="20">
+          </div>
+          <div class="field">
+            <label for="logReps">Repeticiones</label>
+            <input type="number" id="logReps" value="10" min="1" max="200">
+          </div>
+          <div class="field">
+            <label for="logWeight">Peso kg</label>
+            <input type="number" id="logWeight" placeholder="—" min="0" max="500" step="0.5">
+          </div>
+        </div>
+        <button class="btn-full" id="logAdd" type="button">Añadir registro</button>
+        <button class="link-btn" id="toggleNewExercise" type="button" style="margin-top:10px;">+ Nuevo ejercicio</button>
+
+        <div class="new-exercise" id="newExerciseForm">
+          <div class="field">
+            <label for="newExName">Nombre del ejercicio</label>
+            <input type="text" id="newExName" placeholder="p. ej. Zancadas">
+          </div>
+          <div class="field">
+            <label for="newExType">Tipo / grupo muscular</label>
+            <select id="newExType"></select>
+          </div>
+          <div class="new-type-input" id="newTypeInputWrap">
+            <div class="field">
+              <label for="newTypeName">Nombre del nuevo tipo</label>
+              <input type="text" id="newTypeName" placeholder="p. ej. Glúteos">
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn-full secondary" id="cancelNewExercise" type="button">Cancelar</button>
+            <button class="btn-full" id="saveNewExercise" type="button">Guardar ejercicio</button>
+          </div>
+        </div>
+      </div>
+
+      <button class="link-btn" id="toggleCatalog" type="button">Gestionar lista de ejercicios</button>
+      <div class="card" id="catalogCard" style="display:none;">
+        <div class="field" style="margin-bottom:6px;">
+          <label>Ejercicios guardados</label>
+        </div>
+        <div class="catalog-list" id="catalogList"></div>
+      </div>
+
+      <h2 class="section-title">Historial <span class="section-sub">· últimos 10 días</span></h2>
+      <div id="history"></div>
+
+    </section>
+
+  </main>
+
+  <nav class="tabbar">
+    <button class="tab active" data-view="reloj" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2.5"></path><path d="M9 1h6"></path><path d="M18.5 4.5l1 1"></path></svg>
+      Reloj
+    </button>
+    <button class="tab" data-view="ejercicios" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5l11 11"></path><path d="M4 9l3-3 2 2-3 3z"></path><path d="M15 20l3-3 2 2-3 3z"></path><path d="M17 5l2 2-2 2-2-2z"></path><path d="M5 17l2 2-2 2-2-2z"></path></svg>
+      Ejercicios
+    </button>
+  </nav>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============ helpers ============ */
+  var LS_TYPES = "gym.types";
+  var LS_EX = "gym.exercises";
+  var LS_LOGS = "gym.logs";
+
+  function load(key, fallback){
+    try{
+      var raw = localStorage.getItem(key);
+      if(!raw) return fallback;
+      var parsed = JSON.parse(raw);
+      return parsed;
+    }catch(e){
+      return fallback;
+    }
+  }
+  function save(key, value){
+    try{ localStorage.setItem(key, JSON.stringify(value)); }catch(e){ /* quota / private mode */ }
+  }
+  function uid(){
+    return Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+  }
+  function pad(n){ return String(n).padStart(2,"0"); }
+
+  var COLOR_CYCLE = ["blue","green","yellow","red","purple","teal"];
+  var COLOR_HEX = {
+    blue:"#3b7dfa", green:"#33c773", yellow:"#f2b705",
+    red:"#ef4444", purple:"#9b6bf2", teal:"#17b8a6"
+  };
+
+  /* ============ state ============ */
+  var defaultTypes = [
+    {id:"t_pecho", name:"Pecho", color:"blue"},
+    {id:"t_espalda", name:"Espalda", color:"green"},
+    {id:"t_piernas", name:"Piernas", color:"yellow"},
+    {id:"t_hombros", name:"Hombros", color:"purple"},
+    {id:"t_brazos", name:"Brazos", color:"teal"},
+    {id:"t_core", name:"Core", color:"red"},
+    {id:"t_cardio", name:"Cardio", color:"blue"}
+  ];
+  var defaultExercises = [
+    {id:"e_press_banca", name:"Press banca", typeId:"t_pecho"},
+    {id:"e_sentadilla", name:"Sentadilla", typeId:"t_piernas"},
+    {id:"e_peso_muerto", name:"Peso muerto", typeId:"t_piernas"},
+    {id:"e_dominadas", name:"Dominadas", typeId:"t_espalda"},
+    {id:"e_remo_barra", name:"Remo con barra", typeId:"t_espalda"},
+    {id:"e_press_militar", name:"Press militar", typeId:"t_hombros"},
+    {id:"e_curl_biceps", name:"Curl de bíceps", typeId:"t_brazos"},
+    {id:"e_fondos", name:"Fondos en paralelas", typeId:"t_brazos"},
+    {id:"e_plancha", name:"Plancha", typeId:"t_core"},
+    {id:"e_cinta", name:"Cinta de correr", typeId:"t_cardio"}
+  ];
+
+  var types = load(LS_TYPES, null) || defaultTypes;
+  var exercises = load(LS_EX, null) || defaultExercises;
+  var logs = load(LS_LOGS, []);
+
+  if(!load(LS_TYPES, null)) save(LS_TYPES, types);
+  if(!load(LS_EX, null)) save(LS_EX, exercises);
+
+  /* El historial es una ventana móvil: solo se conservan los registros
+     de los últimos HISTORY_DAYS días. Los más antiguos se eliminan
+     automáticamente cada vez que se abre la app. */
+  var HISTORY_DAYS = 10;
+  function purgeOldLogs(){
+    var cutoff = Date.now() - HISTORY_DAYS * 24 * 60 * 60 * 1000;
+    var before = logs.length;
+    logs = logs.filter(function(l){ return l.ts >= cutoff; });
+    if(logs.length !== before){ save(LS_LOGS, logs); }
+  }
+  purgeOldLogs();
+
+  function typeById(id){
+    for(var i=0;i<types.length;i++){ if(types[i].id===id) return types[i]; }
+    return null;
+  }
+  function nextColor(){
+    var counts = {};
+    COLOR_CYCLE.forEach(function(c){ counts[c]=0; });
+    types.forEach(function(t){ if(counts[t.color]!==undefined) counts[t.color]++; });
+    var min = COLOR_CYCLE[0], minCount = Infinity;
+    COLOR_CYCLE.forEach(function(c){
+      if(counts[c] < minCount){ minCount = counts[c]; min = c; }
+    });
+    return min;
+  }
+
+  /* ============ view / tab switching ============ */
+  var tabs = document.querySelectorAll(".tab");
+  var views = document.querySelectorAll(".view");
+  tabs.forEach(function(tab){
+    tab.addEventListener("click", function(){
+      tabs.forEach(function(t){ t.classList.remove("active"); });
+      tab.classList.add("active");
+      var target = tab.getAttribute("data-view");
+      views.forEach(function(v){
+        v.classList.toggle("active", v.id === "view-" + target);
+      });
+    });
+  });
+
+  var todayLabel = document.getElementById("todayLabel");
+  todayLabel.textContent = new Date().toLocaleDateString("es-ES", {weekday:"short", day:"numeric", month:"short"});
+
+  /* ================= RELOJ: segment switching ================= */
+  var clockSegment = document.getElementById("clockSegment");
+  var panelCrono = document.getElementById("panel-cronometro");
+  var panelCuenta = document.getElementById("panel-cuenta");
+  clockSegment.querySelectorAll("button").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      clockSegment.querySelectorAll("button").forEach(function(b){ b.classList.remove("active"); });
+      btn.classList.add("active");
+      var mode = btn.getAttribute("data-mode");
+      panelCrono.classList.toggle("active", mode === "cronometro");
+      panelCuenta.classList.toggle("active", mode === "cuenta");
+    });
+  });
+
+  /* ================= CRONÓMETRO ================= */
+  var RING_CIRC = 2 * Math.PI * 110; // 691.15
+
+  var sw = {
+    running:false,
+    startTs:0,
+    elapsed:0, // ms accumulated before current run
+    raf:null
+  };
+  var swDigits = document.getElementById("swDigits");
+  var swSub = document.getElementById("swSub");
+  var swRing = document.getElementById("swRing");
+  var swToggle = document.getElementById("swToggle");
+  var swReset = document.getElementById("swReset");
+
+  function formatStopwatch(ms){
+    var totalCs = Math.floor(ms/100); // tenths of a second
+    var mm = Math.floor(totalCs / 600);
+    var ss = Math.floor((totalCs % 600) / 10);
+    var t = totalCs % 10;
+    return pad(mm) + ":" + pad(ss) + "." + t;
+  }
+
+  function swTick(){
+    var now = performance.now();
+    var currentElapsed = sw.elapsed + (now - sw.startTs);
+    swDigits.textContent = formatStopwatch(currentElapsed);
+    // ring sweeps once per 60s just as a visual pulse, not a countdown
+    var frac = (currentElapsed % 60000) / 60000;
+    var offset = RING_CIRC * (1 - frac);
+    swRing.style.strokeDashoffset = offset;
+    if(sw.running){ sw.raf = requestAnimationFrame(swTick); }
+  }
+
+  swToggle.addEventListener("click", function(){
+    if(!sw.running){
+      sw.running = true;
+      sw.startTs = performance.now();
+      swToggle.textContent = "❚❚";
+      swToggle.classList.add("running");
+      swToggle.setAttribute("aria-label","Pausar cronómetro");
+      swSub.textContent = "en marcha";
+      swTick();
+    }else{
+      sw.running = false;
+      sw.elapsed += performance.now() - sw.startTs;
+      if(sw.raf) cancelAnimationFrame(sw.raf);
+      swToggle.textContent = "▶";
+      swToggle.classList.remove("running");
+      swToggle.setAttribute("aria-label","Reanudar cronómetro");
+      swSub.textContent = "en pausa";
+    }
+  });
+  swReset.addEventListener("click", function(){
+    sw.running = false;
+    sw.elapsed = 0;
+    if(sw.raf) cancelAnimationFrame(sw.raf);
+    swDigits.textContent = "00:00.0";
+    swRing.style.strokeDashoffset = 0;
+    swToggle.textContent = "▶";
+    swToggle.classList.remove("running");
+    swSub.textContent = "parado";
+  });
+
+  /* ================= CUENTA ATRÁS ================= */
+  var cd = {
+    running:false,
+    totalMs: 60000,
+    remainingMs: 60000,
+    endTs: 0,
+    interval:null
+  };
+  var cdDigits = document.getElementById("cdDigits");
+  var cdSub = document.getElementById("cdSub");
+  var cdRing = document.getElementById("cdRing");
+  var cdRingWrap = document.getElementById("cdRingWrap");
+  var cdToggle = document.getElementById("cdToggle");
+  var cdReset = document.getElementById("cdReset");
+  var cdMin = document.getElementById("cdMin");
+  var cdSec = document.getElementById("cdSec");
+
+  function formatCountdown(ms){
+    var totalSec = Math.max(0, Math.round(ms/1000));
+    var mm = Math.floor(totalSec/60);
+    var ss = totalSec % 60;
+    return pad(mm) + ":" + pad(ss);
+  }
+
+  function renderCountdownFace(){
+    cdDigits.textContent = formatCountdown(cd.remainingMs);
+    var frac = cd.totalMs > 0 ? cd.remainingMs / cd.totalMs : 0;
+    frac = Math.max(0, Math.min(1, frac));
+    cdRing.style.strokeDashoffset = RING_CIRC * (1 - frac);
+    var color = "var(--blue)";
+    if(frac <= 0.2) color = "var(--red)";
+    else if(frac <= 0.5) color = "var(--yellow)";
+    cdRing.style.stroke = color;
+  }
+
+  function setCountdownFromInputs(){
+    var m = Math.max(0, Math.min(59, parseInt(cdMin.value,10) || 0));
+    var s = Math.max(0, Math.min(59, parseInt(cdSec.value,10) || 0));
+    cdMin.value = m; cdSec.value = s;
+    var ms = (m*60 + s) * 1000;
+    if(ms <= 0) ms = 1000; // avoid a stuck 0:00 state
+    cd.totalMs = ms;
+    cd.remainingMs = ms;
+    renderCountdownFace();
+    cdSub.textContent = "listo";
+  }
+
+  document.querySelectorAll(".chip").forEach(function(chip){
+    chip.addEventListener("click", function(){
+      if(cd.running) return;
+      var secs = parseInt(chip.getAttribute("data-secs"),10);
+      cdMin.value = Math.floor(secs/60);
+      cdSec.value = secs % 60;
+      setCountdownFromInputs();
+    });
+  });
+
+  document.querySelectorAll('[data-step]').forEach(function(btn){
+    btn.addEventListener("click", function(){
+      if(cd.running) return;
+      var unit = btn.getAttribute("data-step");
+      var dir = parseInt(btn.getAttribute("data-dir"),10);
+      var input = unit === "min" ? cdMin : cdSec;
+      var step = unit === "min" ? 1 : 5;
+      var val = (parseInt(input.value,10) || 0) + dir*step;
+      val = Math.max(0, Math.min(59, val));
+      input.value = val;
+      setCountdownFromInputs();
+    });
+  });
+  [cdMin, cdSec].forEach(function(input){
+    input.addEventListener("change", function(){
+      if(cd.running) return;
+      setCountdownFromInputs();
+    });
+  });
+
+  function beep(){
+    try{
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      var ctx = new Ctx();
+      var times = [0, 0.22, 0.44];
+      times.forEach(function(t){
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = 880;
+        gain.gain.setValueAtTime(0.0001, ctx.currentTime + t);
+        gain.gain.exponentialRampToValueAtTime(0.35, ctx.currentTime + t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + t + 0.18);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(ctx.currentTime + t);
+        osc.stop(ctx.currentTime + t + 0.2);
+      });
+      setTimeout(function(){ ctx.close(); }, 900);
+    }catch(e){ /* audio not available */ }
+    if(navigator.vibrate){ navigator.vibrate([200,100,200,100,200]); }
+  }
+
+  function cdFinish(){
+    cd.running = false;
+    cd.remainingMs = 0;
+    clearInterval(cd.interval);
+    renderCountdownFace();
+    cdSub.textContent = "¡tiempo!";
+    cdToggle.textContent = "▶";
+    cdToggle.classList.remove("running");
+    cdRingWrap.classList.add("flash","pulse");
+    setTimeout(function(){ cdRingWrap.classList.remove("pulse"); }, 1600);
+    beep();
+  }
+
+  function cdTick(){
+    var remaining = cd.endTs - Date.now();
+    if(remaining <= 0){
+      cdFinish();
+      return;
+    }
+    cd.remainingMs = remaining;
+    renderCountdownFace();
+  }
+
+  cdToggle.addEventListener("click", function(){
+    if(!cd.running){
+      if(cd.remainingMs <= 0){ setCountdownFromInputs(); }
+      cd.running = true;
+      cd.endTs = Date.now() + cd.remainingMs;
+      cdRingWrap.classList.remove("flash");
+      cdToggle.textContent = "❚❚";
+      cdToggle.classList.add("running");
+      cdSub.textContent = "en marcha";
+      cd.interval = setInterval(cdTick, 200);
+    }else{
+      cd.running = false;
+      clearInterval(cd.interval);
+      cd.remainingMs = Math.max(0, cd.endTs - Date.now());
+      cdToggle.textContent = "▶";
+      cdToggle.classList.remove("running");
+      cdSub.textContent = "en pausa";
+    }
+  });
+  cdReset.addEventListener("click", function(){
+    cd.running = false;
+    clearInterval(cd.interval);
+    cdRingWrap.classList.remove("flash","pulse");
+    cdToggle.textContent = "▶";
+    cdToggle.classList.remove("running");
+    setCountdownFromInputs();
+  });
+  setCountdownFromInputs();
+
+  /* ================= EJERCICIOS ================= */
+  var logExercise = document.getElementById("logExercise");
+  var logSets = document.getElementById("logSets");
+  var logReps = document.getElementById("logReps");
+  var logWeight = document.getElementById("logWeight");
+  var logAdd = document.getElementById("logAdd");
+  var historyEl = document.getElementById("history");
+
+  var toggleNewExercise = document.getElementById("toggleNewExercise");
+  var newExerciseForm = document.getElementById("newExerciseForm");
+  var newExName = document.getElementById("newExName");
+  var newExType = document.getElementById("newExType");
+  var newTypeInputWrap = document.getElementById("newTypeInputWrap");
+  var newTypeName = document.getElementById("newTypeName");
+  var cancelNewExercise = document.getElementById("cancelNewExercise");
+  var saveNewExercise = document.getElementById("saveNewExercise");
+
+  var toggleCatalog = document.getElementById("toggleCatalog");
+  var catalogCard = document.getElementById("catalogCard");
+  var catalogList = document.getElementById("catalogList");
+
+  var NEW_TYPE_FLAG = "__new__";
+
+  function renderExerciseSelect(){
+    var previousValue = logExercise.value;
+    logExercise.innerHTML = "";
+    types.forEach(function(t){
+      var exList = exercises.filter(function(e){ return e.typeId === t.id; });
+      if(exList.length === 0) return;
+      var group = document.createElement("optgroup");
+      group.label = t.name;
+      exList.forEach(function(e){
+        var opt = document.createElement("option");
+        opt.value = e.id;
+        opt.textContent = e.name;
+        group.appendChild(opt);
+      });
+      logExercise.appendChild(group);
+    });
+    if(previousValue && exercises.some(function(e){ return e.id === previousValue; })){
+      logExercise.value = previousValue;
+    }
+  }
+
+  function renderTypeSelect(){
+    newExType.innerHTML = "";
+    types.forEach(function(t){
+      var opt = document.createElement("option");
+      opt.value = t.id;
+      opt.textContent = t.name;
+      newExType.appendChild(opt);
+    });
+    var newOpt = document.createElement("option");
+    newOpt.value = NEW_TYPE_FLAG;
+    newOpt.textContent = "+ Nuevo tipo…";
+    newExType.appendChild(newOpt);
+  }
+
+  function renderCatalog(){
+    catalogList.innerHTML = "";
+    if(exercises.length === 0){
+      catalogList.innerHTML = '<div class="empty-state">No hay ejercicios guardados.</div>';
+      return;
+    }
+    exercises.forEach(function(e){
+      var t = typeById(e.typeId);
+      var row = document.createElement("div");
+      row.className = "catalog-row";
+      var dot = document.createElement("span");
+      dot.className = "type-dot";
+      dot.style.background = COLOR_HEX[t ? t.color : "blue"];
+      var name = document.createElement("span");
+      name.className = "name";
+      name.textContent = e.name + (t ? "  ·  " + t.name : "");
+      var rm = document.createElement("button");
+      rm.className = "rm";
+      rm.type = "button";
+      rm.textContent = "✕";
+      rm.setAttribute("aria-label", "Eliminar " + e.name + " de la lista");
+      rm.addEventListener("click", function(){
+        exercises = exercises.filter(function(x){ return x.id !== e.id; });
+        save(LS_EX, exercises);
+        renderExerciseSelect();
+        renderCatalog();
+      });
+      row.appendChild(dot);
+      row.appendChild(name);
+      row.appendChild(rm);
+      catalogList.appendChild(row);
+    });
+  }
+
+  toggleNewExercise.addEventListener("click", function(){
+    newExerciseForm.classList.add("active");
+    toggleNewExercise.style.display = "none";
+  });
+  cancelNewExercise.addEventListener("click", closeNewExerciseForm);
+  function closeNewExerciseForm(){
+    newExerciseForm.classList.remove("active");
+    toggleNewExercise.style.display = "";
+    newExName.value = "";
+    newTypeName.value = "";
+    newTypeInputWrap.classList.remove("active");
+    renderTypeSelect();
+  }
+
+  newExType.addEventListener("change", function(){
+    newTypeInputWrap.classList.toggle("active", newExType.value === NEW_TYPE_FLAG);
+  });
+
+  saveNewExercise.addEventListener("click", function(){
+    var name = newExName.value.trim();
+    if(!name){ newExName.focus(); return; }
+
+    var typeId = newExType.value;
+    if(typeId === NEW_TYPE_FLAG){
+      var tName = newTypeName.value.trim();
+      if(!tName){ newTypeName.focus(); return; }
+      var newType = { id:"t_" + uid(), name:tName, color: nextColor() };
+      types.push(newType);
+      save(LS_TYPES, types);
+      typeId = newType.id;
+    }
+
+    var newEx = { id:"e_" + uid(), name:name, typeId:typeId };
+    exercises.push(newEx);
+    save(LS_EX, exercises);
+
+    renderTypeSelect();
+    renderExerciseSelect();
+    renderCatalog();
+    logExercise.value = newEx.id;
+    closeNewExerciseForm();
+  });
+
+  toggleCatalog.addEventListener("click", function(){
+    var show = catalogCard.style.display === "none";
+    catalogCard.style.display = show ? "block" : "none";
+    toggleCatalog.textContent = show ? "Ocultar lista de ejercicios" : "Gestionar lista de ejercicios";
+    if(show) renderCatalog();
+  });
+
+  function renderHistory(){
+    historyEl.innerHTML = "";
+    if(logs.length === 0){
+      historyEl.innerHTML = '<div class="empty-state">No hay registros en los últimos 10 días.<br>Añade tu primer ejercicio arriba.</div>';
+      return;
+    }
+    var sorted = logs.slice().sort(function(a,b){ return b.ts - a.ts; });
+    var groups = [];
+    var groupMap = {};
+    sorted.forEach(function(log){
+      var d = new Date(log.ts);
+      var key = d.toDateString();
+      if(!groupMap[key]){
+        groupMap[key] = { key:key, date:d, items:[] };
+        groups.push(groupMap[key]);
+      }
+      groupMap[key].items.push(log);
+    });
+
+    var todayKey = new Date().toDateString();
+    var yestKey = new Date(Date.now() - 86400000).toDateString();
+
+    groups.forEach(function(group){
+      var wrap = document.createElement("div");
+      wrap.className = "day-group";
+
+      var head = document.createElement("div");
+      head.className = "day-head";
+      var label = group.key === todayKey ? "Hoy" :
+                  group.key === yestKey ? "Ayer" :
+                  group.date.toLocaleDateString("es-ES", {weekday:"long", day:"numeric", month:"short"});
+      var totalSets = group.items.reduce(function(sum,it){ return sum + it.sets; }, 0);
+      head.innerHTML = '<span class="d"></span><span class="c"></span>';
+      head.querySelector(".d").textContent = label;
+      head.querySelector(".c").textContent = totalSets + (totalSets === 1 ? " serie" : " series");
+      wrap.appendChild(head);
+
+      group.items.forEach(function(log){
+        var item = document.createElement("div");
+        item.className = "log-item";
+
+        var main = document.createElement("div");
+        main.className = "log-main";
+
+        var title = document.createElement("div");
+        title.className = "log-title";
+        var dot = document.createElement("span");
+        dot.className = "type-dot";
+        dot.style.background = COLOR_HEX[log.color] || COLOR_HEX.blue;
+        title.appendChild(dot);
+        title.appendChild(document.createTextNode(log.exercise));
+        main.appendChild(title);
+
+        var typeLine = document.createElement("div");
+        typeLine.className = "log-type";
+        typeLine.textContent = log.type;
+        main.appendChild(typeLine);
+
+        var setRow = document.createElement("div");
+        setRow.className = "set-row";
+        for(var i=0;i<log.sets;i++){
+          var pill = document.createElement("span");
+          pill.className = "set-pill";
+          pill.style.background = COLOR_HEX[log.color] || COLOR_HEX.blue;
+          pill.textContent = log.reps;
+          setRow.appendChild(pill);
+        }
+        main.appendChild(setRow);
+
+        if(log.weight){
+          var w = document.createElement("div");
+          w.className = "log-weight";
+          w.textContent = log.weight + " kg por serie";
+          main.appendChild(w);
+        }
+
+        var del = document.createElement("button");
+        del.className = "log-del";
+        del.type = "button";
+        del.setAttribute("aria-label","Eliminar registro");
+        del.textContent = "✕";
+        del.addEventListener("click", function(){
+          logs = logs.filter(function(l){ return l.id !== log.id; });
+          save(LS_LOGS, logs);
+          renderHistory();
+        });
+
+        item.appendChild(main);
+        item.appendChild(del);
+        wrap.appendChild(item);
+      });
+
+      historyEl.appendChild(wrap);
+    });
+  }
+
+  logAdd.addEventListener("click", function(){
+    var exId = logExercise.value;
+    var ex = exercises.filter(function(e){ return e.id === exId; })[0];
+    if(!ex){ return; }
+    var t = typeById(ex.typeId);
+    var sets = Math.max(1, parseInt(logSets.value,10) || 1);
+    var reps = Math.max(1, parseInt(logReps.value,10) || 1);
+    var weight = logWeight.value ? parseFloat(logWeight.value) : null;
+
+    logs.push({
+      id: uid(),
+      exercise: ex.name,
+      type: t ? t.name : "",
+      color: t ? t.color : "blue",
+      sets: sets,
+      reps: reps,
+      weight: weight,
+      ts: Date.now()
+    });
+    save(LS_LOGS, logs);
+    renderHistory();
+
+    logReps.focus();
+  });
+
+  /* ============ init ============ */
+  renderTypeSelect();
+  renderExerciseSelect();
+  renderHistory();
+
+})();
+</script>
+</body>
+</html>
