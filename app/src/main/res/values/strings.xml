@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name">Mi Gimnasio</string>
+    <string name="tab_reloj">Reloj</string>
+    <string name="tab_ejercicios">Ejercicios</string>
+    <string name="tab_calendario">Calendario</string>
+    <string name="cronometro">Cronómetro</string>
+    <string name="cuenta_atras">Cuenta atrás</string>
+    <string name="iniciar">▶</string>
+    <string name="pausar">❚❚</string>
+    <string name="reiniciar">↺</string>
+    <string name="anadir_registro">Añadir registro</string>
+    <string name="nuevo_ejercicio">+ Nuevo ejercicio</string>
+    <string name="gestionar_lista">Gestionar lista de ejercicios</string>
+    <string name="ajustes">⚙️</string>
+    <string name="ajustes_desc">Ajustes y copias de seguridad</string>
+</resources>
