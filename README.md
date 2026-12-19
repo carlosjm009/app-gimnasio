@@ -36,3 +36,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 Para probar la aplicación sin móvil, la guía explica cómo crear un emulador Android en Windows. Si `gradlew` falla, `adb install` instalará el APK anterior que haya en `app/build/outputs/apk/debug/`, así que comprueba siempre la fecha del APK.
 
 Para una explicación de las funciones, el uso, el emulador y las verificaciones pendientes, consulta [GUIA_MI_GIMNASIO.md](./GUIA_MI_GIMNASIO.md).
+
+## Licencia
+
+El código original de este proyecto se distribuye bajo la licencia MIT (consulta [LICENSE](./LICENSE)). Las fuentes Bebas Neue y las variantes de Inter incluidas en la aplicación son software independiente bajo SIL Open Font License 1.1; sus avisos y el texto de la licencia se incluyen en `app/src/main/assets/licenses/FONTS-OFL.txt`.

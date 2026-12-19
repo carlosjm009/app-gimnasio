@@ -5,3 +5,26 @@ local.properties
 .idea/
 *.iml
 .kotlin/
+*.jks
+*.keystore
+.vscode/
+/copia_sin_comentarios/
+
+# One-off local environment setup helpers
+/build_debug.bat
+/download_fonts.py
+/download_sdk.py
+/extract_fonts.py
+/extract_sdk.ps1
+/extract_sdk.py
+/find_gradle7_wrapper.py
+/find_wrapper_jar.py
+/fix_wrapper.py
+/install_packages.bat
+/list_gradle_zip.py
+/list_zip.py
+/setup_env.ps1
+/setup_sdk.bat
+/setup_sdk2.bat
+/setup_wrapper.py
+/write_bat.py
